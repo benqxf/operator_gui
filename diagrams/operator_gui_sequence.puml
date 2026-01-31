@@ -1,0 +1,45 @@
+@startuml
+title Operations Operator Dashboard (Sequence)
+
+actor Operator as OP
+participant "Operations UI\n(Web GUI)" as UI
+participant "UI Backend\n(API)" as API
+database "Pythagoras TP\n(HDBSCAN + distances)\nCurated Results" as TP
+database "ClickHouse\n(Operator Query Store)" as CH
+database "OpenSearch / ELK\n(Source-of-Truth Logs)" as OS
+
+== Page load ==
+OP -> UI: Open dashboard URL
+UI -> API: GET /api/anomalies (system health)
+API -> TP: Fetch latest anomaly flags\n(HDBSCAN: Euclidean/Manhattan)
+TP --> API: Per-system status + headline
+API --> UI: Status map
+UI -> OP: Render system circles\n(Green/Red) + quick headlines
+
+== Operator drills into a system ==
+OP -> UI: Click system circle
+UI -> API: GET /api/system/{id}/metrics
+API -> TP: Fetch curated metrics narrative\n(what changed, why it matters)
+TP --> API: Operator-friendly summary
+API --> UI: Metrics summary
+UI -> OP: Show modal: Metrics tab\n(high-level description)
+
+alt Operator selects Logs
+  OP -> UI: Switch to Logs tab
+  UI -> API: GET /api/system/{id}/logs
+  API -> OS: Query recent important logs\n(source-of-truth)
+  OS --> API: Curated top log lines
+  API --> UI: Logs payload
+  UI -> OP: Show modal: Logs tab\n(important lines only)
+end
+
+== Bottom pane: instant analysis ==
+OP -> UI: Select System + Start/End
+OP -> UI: Click Run (Analysis pane)
+UI -> API: POST /api/query {system_id, start, end}
+API -> CH: Query operator view\n(instant display, clean output)
+CH --> API: Results blocks (summary + markers)
+API --> UI: Analysis results
+UI -> OP: Render bottom pane results\n(clean operator view)
+
+@enduml

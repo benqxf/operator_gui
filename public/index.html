@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Operations</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div class="app">
+    <!-- LEFT: Neuron Globe -->
+    <aside class="left">
+      <div class="brand">
+        <div class="brandIcon">
+          <!-- World icon container; canvas provides the "neurons" -->
+          <canvas id="globeCanvas" width="240" height="240" aria-label="Neuron globe"></canvas>
+          <div class="glowRing" aria-hidden="true"></div>
+        </div>
+        <div class="brandText">
+          <div class="title">Operations</div>
+          <div class="subtitle">Operator Dashboard</div>
+        </div>
+      </div>
+
+      <div class="leftInfo">
+        <div class="hintTitle">Quick checks</div>
+        <ul class="hintList">
+          <li>Red circle indicates an anomaly flag (HDBSCAN)</li>
+          <li>Select Metrics for a high-level summary</li>
+          <li>Select Logs for most important log lines</li>
+          <li>Use Analysis pane for last 3 days search</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Main -->
+    <main class="main">
+      <!-- Top row: System circles -->
+      <section class="systems">
+        <div class="systemsHeader">
+          <div class="sectionTitle">Systems</div>
+          <div class="statusLine">
+            <span class="dot ok"></span> OK
+            <span class="dot anomaly"></span> Anomaly
+            <span class="dot unknown"></span> Unknown
+          </div>
+        </div>
+
+        <div id="systemsRow" class="systemsRow" aria-label="System status buttons">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+
+      <!-- Bottom pane: Analysis -->
+      <section class="analysis">
+        <div class="analysisHeader">
+          <div class="sectionTitle">Analysis</div>
+
+          <div class="analysisMeta">
+            <div class="algoTabs" role="tablist" aria-label="Algorithms">
+              <button class="pill algo active" data-algo="hdbscan" role="tab" aria-selected="true">HDBSCAN</button>
+              <button class="pill algo" data-algo="bayesian" role="tab" aria-selected="false">Bayesian</button>
+              <button class="pill algo" data-algo="iforest" role="tab" aria-selected="false">iForest</button>
+              <button class="pill algo" data-algo="arima" role="tab" aria-selected="false">ARIMA</button>
+            </div>
+
+            <button id="btnLast3d" class="pill">Last 3 days</button>
+            <button id="btnLast24h" class="pill">Last 24 hours</button>
+          </div>
+        </div>
+
+
+        <div class="analysisGrid">
+          <div class="field">
+            <label for="analysisSystem">System</label>
+            <select id="analysisSystem"></select>
+          </div>
+
+          <div class="field">
+            <label for="analysisStart">Start</label>
+            <input id="analysisStart" type="datetime-local" />
+          </div>
+
+          <div class="field">
+            <label for="analysisEnd">End</label>
+            <input id="analysisEnd" type="datetime-local" />
+          </div>
+
+          <div class="field fieldButton">
+            <label>&nbsp;</label>
+            <button id="btnRunAnalysis" class="primary">Run</button>
+          </div>
+        </div>
+
+        <div class="results">
+          <div class="resultsTitle">Results</div>
+          <div id="resultsBody" class="resultsBody">
+            <div class="placeholder">
+              Select a system and time window, then press Run.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Metrics / Logs -->
+  <div id="modalBackdrop" class="modalBackdrop" hidden></div>
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+    <div class="modalHeader">
+      <div>
+        <div id="modalTitle" class="modalTitle">System</div>
+        <div id="modalHeadline" class="modalHeadline">Status</div>
+      </div>
+      <button id="modalClose" class="iconBtn" aria-label="Close">×</button>
+    </div>
+
+    <div class="modalTabs">
+      <button id="tabMetrics" class="tab active">Metrics</button>
+      <button id="tabLogs" class="tab">Logs</button>
+    </div>
+
+    <div id="modalBody" class="modalBody"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

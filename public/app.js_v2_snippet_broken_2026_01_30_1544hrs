@@ -1,0 +1,140 @@
+// ---- v2: algorithm selector state ----
+let selectedAlgo = "hdbscan";
+
+function wireAlgoTabs() {
+  const btns = Array.from(document.querySelectorAll(".pill.algo"));
+  btns.forEach((b) => {
+    b.addEventListener("click", () => {
+      selectedAlgo = b.dataset.algo;
+
+      // UI state
+      btns.forEach(x => {
+        const on = x.dataset.algo === selectedAlgo;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    });
+  });
+}
+
+// ---- v2: curated metrics (mock for now; later replace with API call) ----
+const CURATED_METRICS = {
+  "DISGUISE-GX": {
+    statusLine: "Potential anomaly detected (cluster deviation)",
+    signal: "Stable baseline with minor variance",
+    topDriver: "CPU + network jitter correlation (mock)",
+    impact: "Playback risk: low-to-moderate (mock)",
+    guidance: "If anomaly persists > 5 minutes, escalate to Engineering. Check recent changes, power events, and PTP offsets if applicable."
+  },
+  "DISGUISE-RX": {
+    statusLine: "Normal operating pattern",
+    signal: "Stable baseline with minor variance",
+    topDriver: "CPU + network jitter correlation (mock)",
+    impact: "Playback risk: low-to-moderate (mock)",
+    guidance: "If anomaly persists > 5 minutes, escalate to Engineering. Check recent changes, power events, and PTP offsets if applicable."
+  },
+  "IMONNIT": {
+    statusLine: "Normal operating pattern",
+    signal: "Sensors within expected range (mock)",
+    topDriver: "Environmental variance (mock)",
+    impact: "Operational risk: low (mock)",
+    guidance: "If thresholds exceeded, validate power/ambient changes and confirm sensor calibration."
+  },
+  "7THSENSE": {
+    statusLine: "Normal operating pattern",
+    signal: "Playback pipeline stable (mock)",
+    topDriver: "Disk I/O variance (mock)",
+    impact: "Playback risk: low (mock)",
+    guidance: "If jitter observed, verify storage path, NIC stats, and clock sync."
+  },
+  "PTP": {
+    statusLine: "Normal operating pattern",
+    signal: "Offset within tolerance (mock)",
+    topDriver: "Network timing (mock)",
+    impact: "Timing risk: low (mock)",
+    guidance: "If offsets drift, validate grandmaster state and switch timing profile."
+  },
+  "G&D": {
+    statusLine: "Normal operating pattern",
+    signal: "KVM sessions healthy (mock)",
+    topDriver: "Session reconnects (mock)",
+    impact: "Operator control risk: low (mock)",
+    guidance: "If drops occur, check endpoint link stability and firmware versions."
+  }
+};
+
+// ---- v2: open Metrics modal from right-click ----
+function openMetricsForSystem(systemName) {
+  const m = CURATED_METRICS[systemName] || CURATED_METRICS["PTP"];
+
+  // Reuse your existing modal UI functions/DOM nodes.
+  // The naming below assumes you already have these elements from v1:
+  // modalTitle, modalHeadline, tabMetrics, tabLogs, modalBody, etc.
+
+  modalTitle.textContent = systemName;
+  modalHeadline.textContent = m.statusLine;
+
+  // Force Metrics tab selected
+  tabMetrics.classList.add("active");
+  tabLogs.classList.remove("active");
+
+  modalBody.innerHTML = `
+    <div class="card">
+      <div class="cardTitle">High-level metrics summary</div>
+      <div class="kv">
+        <div class="k">Signal</div><div class="v">${m.signal}</div>
+        <div class="k">Top driver</div><div class="v">${m.topDriver}</div>
+        <div class="k">Impact</div><div class="v">${m.impact}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardTitle">Operator guidance</div>
+      <div class="muted">${m.guidance}</div>
+    </div>
+  `;
+
+  showModal(); // whatever v1 uses to unhide modal + backdrop
+}
+
+// ---- v2: attach right-click handler when building systems circles ----
+function wireSystemRightClick(circleEl, systemName) {
+  circleEl.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    openMetricsForSystem(systemName);
+  });
+}
+
+// ---- v2: Analysis Run dispatch (placeholders) ----
+function renderPlaceholderAnalysis(algoLabel) {
+  resultsBody.innerHTML = `
+    <div class="placeholderCard">
+      <div class="title">${algoLabel} placeholder</div>
+      <div class="muted">Status: UI placeholder only. Logic will be wired after aesthetics are confirmed.</div>
+      <br/>
+      <div><b>Inputs (planned):</b> curated Prometheus windows + derived features</div>
+      <div><b>Outputs (planned):</b> change/anomaly narrative + confidence + drill-down links</div>
+    </div>
+  `;
+}
+
+// Example: call this inside your existing Run button handler
+function onRunAnalysis() {
+function onRunAnalysis() {
+  if (selectedAlgo === "hdbscan") {
+    runHdbscanMock(); // keep your current v1 renderer
+    return;
+  }
+  if (selectedAlgo === "bayesian") return renderPlaceholderAnalysis("Bayesian (BOCPD)");
+  if (selectedAlgo === "iforest") return renderPlaceholderAnalysis("Isolation Forest (iForest)");
+  if (selectedAlgo === "arima") return renderPlaceholderAnalysis("ARIMA");
+}
+
+// ---- call on startup after DOM loaded ----
+document.addEventListener("DOMContentLoaded", () => {
+  wireAlgoTabs();
+
+  // ensure your Run button uses onRunAnalysis
+  const btn = document.getElementById("btnRunAnalysis");
+  if (btn) btn.addEventListener("click", onRunAnalysis);
+});

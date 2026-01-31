@@ -1,0 +1,52 @@
+@startuml
+title Operations Operator Dashboard (Activity)
+
+start
+
+:Operator opens dashboard URL;
+:Load UI shell + theme;
+
+:Request system status;
+-> [Backend]
+:Fetch anomaly flags from Pythagoras TP\n(HDBSCAN; Euclidean + Manhattan);
+-> [UI]
+:Render system circles (OK/Anomaly)\n+ short headline;
+
+repeat
+  :Wait for operator action;
+
+  if (Operator clicks a system circle?) then (yes)
+    :Open system modal;
+
+    if (Operator chooses Metrics?) then (yes)
+      -> [Backend]
+      :Query Pythagoras TP curated results\n(operator-level narrative);
+      -> [UI]
+      :Display Metrics summary\n(meaningful high-level description);
+    else (Logs)
+      -> [Backend]
+      :Query OpenSearch/ELK logs\n(source-of-truth; important lines);
+      -> [UI]
+      :Display Logs (top important lines)\n(clean operator view);
+    endif
+
+  else (no)
+    if (Operator uses Analysis pane?) then (yes)
+      :Select system + time window;
+      :Click Run;
+
+      -> [Backend]
+      :Query ClickHouse\n(instant bottom pane display);
+      -> [UI]
+      :Render results blocks\n(summary + key markers);
+    else (no)
+      :No action / monitor status;
+    endif
+  endif
+
+repeat while (Operator continues session?) is (yes)
+
+:Operator closes dashboard;
+stop
+
+@enduml
